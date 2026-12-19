@@ -1,12 +1,11 @@
 
 (() => {
-
     function initMascot() {
 
         if (document.getElementById('pixel-mascot')) return;
 
         // ==========================================
-        // MASCOT CONFIGURATION
+        // CONFIGURATION
         // ==========================================
 
         const WIDTH = 64;
@@ -32,17 +31,35 @@
         );
 
         Object.assign(pet.style, {
-            position: 'fixed',
-            left: `${LEFT_MARGIN}px`,
-            top: '0',
             width: `${WIDTH}px`,
             height: `${HEIGHT}px`,
             imageRendering: 'pixelated',
             cursor: 'grab',
             touchAction: 'none',
-            userSelect: 'none',
-            zIndex: '9998'
+            userSelect: 'none'
         });
+
+        // Prevent conflicting CSS animations
+
+        const fixedStyles = {
+            position: 'fixed',
+            left: `${LEFT_MARGIN}px`,
+            right: 'auto',
+            bottom: 'auto',
+            margin: '0',
+            transform: 'none',
+            translate: 'none',
+            rotate: 'none',
+            scale: 'none',
+            transition: 'none',
+            animation: 'none',
+            'offset-path': 'none',
+            'z-index': '9998'
+        };
+
+        for (const [property, value] of Object.entries(fixedStyles)) {
+            pet.style.setProperty(property, value, 'important');
+        }
 
         document.body.appendChild(pet);
 
@@ -112,10 +129,8 @@
         // ==========================================
 
         function rect(x, y, w, h, color) {
-
             ctx.fillStyle = color;
             ctx.fillRect(x, y, w, h);
-
         }
 
         // ==========================================
@@ -161,7 +176,6 @@
 
                 rect(a + 2, 16, 3, 4, '#624352');
                 rect(a + 2, 16, 1, 1, '#fffdfa');
-
             }
 
             // Glasses bridge
@@ -223,9 +237,7 @@
                 rect(10, 30, 13, 6, '#84768c');
                 rect(8, 37, 17, 1, ink);
                 rect(15, 32, 3, 2, '#eee5f2');
-
             }
-
         }
 
         // ==========================================
@@ -238,7 +250,6 @@
                 TOP_MARGIN,
                 Math.max(0, window.innerHeight - HEIGHT)
             );
-
         }
 
         function getBottom() {
@@ -247,7 +258,6 @@
                 getTop(),
                 window.innerHeight - HEIGHT - BOTTOM_MARGIN
             );
-
         }
 
         function keepInBounds() {
@@ -256,27 +266,37 @@
                 getTop(),
                 Math.min(getBottom(), y)
             );
-
         }
 
         // ==========================================
-        // UPDATE MASCOT POSITION
+        // STRICT LEFT-EDGE POSITIONING
         // ==========================================
 
         function updatePosition() {
 
             keepInBounds();
 
-            // Horizontal position is permanently fixed.
-            // Only the vertical position changes.
+            pet.style.setProperty(
+                'left',
+                `${LEFT_MARGIN}px`,
+                'important'
+            );
 
-            pet.style.left = `${LEFT_MARGIN}px`;
-            pet.style.transform = `translateY(${y}px)`;
+            pet.style.setProperty(
+                'top',
+                `${y}px`,
+                'important'
+            );
 
+            pet.style.setProperty(
+                'transform',
+                'none',
+                'important'
+            );
         }
 
         // ==========================================
-        // VERTICAL MOVEMENT ANIMATION
+        // VERTICAL MOVEMENT ONLY
         // ==========================================
 
         function animate(time) {
@@ -306,7 +326,7 @@
 
                         if (movingDown) {
 
-                            // Move towards the bottom
+                            // Move down
 
                             y += dt * SPEED;
 
@@ -315,12 +335,11 @@
                                 y = bottom;
                                 movingDown = false;
                                 idleTime = 3000;
-
                             }
 
                         } else {
 
-                            // Move towards the top
+                            // Move up
 
                             y -= dt * SPEED;
 
@@ -329,15 +348,11 @@
                                 y = top;
                                 movingDown = true;
                                 idleTime = 3000;
-
                             }
-
                         }
 
                         frame++;
-
                     }
-
                 }
 
                 updatePosition();
@@ -346,15 +361,13 @@
                     idleTime > 0 || reducedMotion.matches;
 
                 draw(sitting);
-
             }
 
             requestAnimationFrame(animate);
-
         }
 
         // ==========================================
-        // VERTICAL DRAGGING
+        // VERTICAL DRAGGING ONLY
         // ==========================================
 
         pet.addEventListener('pointerdown', event => {
@@ -368,19 +381,15 @@
             pet.style.cursor = 'grabbing';
 
             event.preventDefault();
-
         });
 
         pet.addEventListener('pointermove', event => {
 
             if (!dragging) return;
 
-            // Drag only up and down
-
             y = event.clientY - offsetY;
 
             updatePosition();
-
         });
 
         function release() {
@@ -391,7 +400,6 @@
             pet.style.cursor = 'grab';
 
             idleTime = 1500;
-
         }
 
         pet.addEventListener('pointerup', release);
@@ -418,7 +426,6 @@
                 'aria-pressed',
                 String(!hidden)
             );
-
         });
 
         // ==========================================
@@ -426,9 +433,7 @@
         // ==========================================
 
         window.addEventListener('resize', () => {
-
             updatePosition();
-
         });
 
         // ==========================================
@@ -439,7 +444,6 @@
         draw(false);
 
         requestAnimationFrame(animate);
-
     }
 
     // Initialize after page loads
@@ -454,7 +458,6 @@
     } else {
 
         initMascot();
-
     }
 
 })();
