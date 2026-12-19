@@ -63,8 +63,9 @@
         const dark = '#57435e';
         const ink = '#302237';
 
-        let x = 20;
-        let y = Math.max(0, window.innerHeight - 120);
+        let x = 10;
+        let y = 80;
+        let movingDown = true;
 
         let direction = 1;
         let dragging = false;
@@ -186,17 +187,15 @@
         // Choose a random destination
         function chooseDestination() {
 
-            const maxX = Math.max(
-                0, window.innerWidth - 64
-            );
+    targetX = 10;
 
-            const maxY = Math.max(
-                0, window.innerHeight - 80
-            );
+    const top = 80;
+    const bottom = Math.max(top, window.innerHeight - 90);
 
-            targetX = Math.random() * maxX;
-            targetY = Math.random() * maxY;
-        }
+    targetY = movingDown ? bottom : top;
+
+    movingDown = !movingDown;
+}
 
         // Keep character inside the screen
         function keepInBounds() {
@@ -249,8 +248,7 @@
 
                             direction = dx >= 0 ? 1 : -1;
 
-                            const speed = 0.035;
-
+const speed = 0.05;
                             x += (dx / distance) * dt * speed;
                             y += (dy / distance) * dt * speed;
 
