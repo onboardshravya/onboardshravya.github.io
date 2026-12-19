@@ -1,22 +1,42 @@
 
 (() => {
+
     function initMascot() {
 
         if (document.getElementById('pixel-mascot')) return;
 
-        // Create mascot
+        // ==========================================
+        // MASCOT CONFIGURATION
+        // ==========================================
+
+        const WIDTH = 64;
+        const HEIGHT = 80;
+        const LEFT_MARGIN = 10;
+        const TOP_MARGIN = 80;
+        const BOTTOM_MARGIN = 10;
+        const SPEED = 0.05;
+
+        // ==========================================
+        // CREATE MASCOT
+        // ==========================================
+
         const pet = document.createElement('canvas');
+
         pet.id = 'pixel-mascot';
         pet.width = 32;
         pet.height = 40;
-        pet.setAttribute('aria-label', 'Draggable pixel tech girl');
+
+        pet.setAttribute(
+            'aria-label',
+            'Draggable pixel tech girl'
+        );
 
         Object.assign(pet.style, {
             position: 'fixed',
-            left: '0',
+            left: `${LEFT_MARGIN}px`,
             top: '0',
-            width: '64px',
-            height: '80px',
+            width: `${WIDTH}px`,
+            height: `${HEIGHT}px`,
             imageRendering: 'pixelated',
             cursor: 'grab',
             touchAction: 'none',
@@ -28,7 +48,10 @@
 
         const ctx = pet.getContext('2d');
 
-        // Show / hide control
+        // ==========================================
+        // SHOW / HIDE BUTTON
+        // ==========================================
+
         const toggle = document.createElement('button');
 
         toggle.id = 'mascot-toggle';
@@ -54,7 +77,10 @@
 
         document.body.appendChild(toggle);
 
-        // Character colors
+        // ==========================================
+        // CHARACTER COLORS
+        // ==========================================
+
         const hair = '#49303a';
         const highlight = '#79505a';
         const skin = '#ffd4b3';
@@ -63,20 +89,16 @@
         const dark = '#57435e';
         const ink = '#302237';
 
-        let x = 10;
-        let y = 80;
-        let movingDown = true;
+        // ==========================================
+        // MOVEMENT VARIABLES
+        // ==========================================
 
-        let direction = 1;
+        let y = TOP_MARGIN;
+        let movingDown = true;
         let dragging = false;
         let hidden = false;
 
-        let offsetX = 0;
         let offsetY = 0;
-
-        let targetX = 0;
-        let targetY = 0;
-
         let frame = 0;
         let lastTime = 0;
         let idleTime = 0;
@@ -85,44 +107,53 @@
             '(prefers-reduced-motion: reduce)'
         );
 
+        // ==========================================
+        // DRAWING HELPER
+        // ==========================================
+
         function rect(x, y, w, h, color) {
+
             ctx.fillStyle = color;
             ctx.fillRect(x, y, w, h);
+
         }
 
-        // Draw pixel-art character
+        // ==========================================
+        // DRAW PIXEL GIRL
+        // ==========================================
+
         function draw(sitting) {
 
             ctx.clearRect(0, 0, 32, 40);
-            ctx.save();
-
-            if (direction < 0) {
-                ctx.translate(32, 0);
-                ctx.scale(-1, 1);
-            }
 
             // Long dark hair
+
             rect(7, 5, 18, 25, hair);
             rect(5, 9, 22, 18, hair);
             rect(9, 2, 14, 3, hair);
             rect(7, 4, 18, 3, hair);
+
             rect(9, 5, 4, 12, highlight);
             rect(23, 9, 2, 17, highlight);
 
             // Face
+
             rect(9, 11, 14, 12, skin);
             rect(7, 15, 2, 5, skin);
             rect(23, 15, 2, 5, skin);
             rect(11, 22, 10, 2, shade);
 
-            // Fringe
+            // Hair fringe
+
             rect(10, 8, 5, 6, hair);
             rect(15, 7, 5, 4, hair);
             rect(20, 8, 4, 5, hair);
             rect(9, 10, 3, 6, hair);
 
             // Glasses and eyes
+
             for (const a of [9, 17]) {
+
                 rect(a, 14, 7, 1, ink);
                 rect(a, 15, 1, 5, ink);
                 rect(a + 6, 15, 1, 5, ink);
@@ -130,38 +161,48 @@
 
                 rect(a + 2, 16, 3, 4, '#624352');
                 rect(a + 2, 16, 1, 1, '#fffdfa');
+
             }
 
             // Glasses bridge
+
             rect(16, 16, 1, 1, ink);
 
             // Rosy cheeks
+
             rect(10, 21, 3, 1, '#ef9c9d');
             rect(21, 21, 3, 1, '#ef9c9d');
 
             // Smile
+
             rect(15, 22, 3, 1, '#9f5962');
 
             // Neck
+
             rect(15, 24, 3, 2, skin);
 
             // Lavender hoodie
+
             rect(10, 25, 13, 9, purple);
             rect(8, 26, 3, 7, purple);
             rect(23, 26, 3, 7, purple);
 
             // Hands
+
             rect(8, 32, 3, 2, skin);
             rect(23, 32, 3, 2, skin);
 
             // Hoodie strings
+
             rect(12, 25, 2, 3, '#e8d8f4');
             rect(20, 25, 2, 3, '#e8d8f4');
 
             // Trousers
+
             rect(11, 33, 11, 2, dark);
 
             // Walking animation
+
             const step = sitting
                 ? 0
                 : Math.floor(frame / 8) % 2;
@@ -170,132 +211,178 @@
             rect(18, 35, 4, step ? 4 : 3, dark);
 
             // Shoes
+
             rect(10, step ? 38 : 39, 6, 1, '#fffdfa');
             rect(18, step ? 39 : 38, 6, 1, '#fffdfa');
 
-            // Laptop when idle
+            // Laptop when resting
+
             if (sitting) {
+
                 rect(9, 29, 15, 9, '#665b70');
                 rect(10, 30, 13, 6, '#84768c');
                 rect(8, 37, 17, 1, ink);
                 rect(15, 32, 3, 2, '#eee5f2');
+
             }
 
-            ctx.restore();
         }
 
-        // Choose a random destination
-        function chooseDestination() {
+        // ==========================================
+        // SCREEN BOUNDARIES
+        // ==========================================
 
-    targetX = 10;
+        function getTop() {
 
-    const top = 80;
-    const bottom = Math.max(top, window.innerHeight - 90);
+            return Math.min(
+                TOP_MARGIN,
+                Math.max(0, window.innerHeight - HEIGHT)
+            );
 
-    targetY = movingDown ? bottom : top;
+        }
 
-    movingDown = !movingDown;
-}
+        function getBottom() {
 
-        // Keep character inside the screen
+            return Math.max(
+                getTop(),
+                window.innerHeight - HEIGHT - BOTTOM_MARGIN
+            );
+
+        }
+
         function keepInBounds() {
 
-            x = Math.max(
-                0,
-                Math.min(window.innerWidth - 64, x)
+            y = Math.max(
+                getTop(),
+                Math.min(getBottom(), y)
             );
 
-            y = Math.max(
-                0,
-                Math.min(window.innerHeight - 80, y)
-            );
         }
 
-        // Animation loop
+        // ==========================================
+        // UPDATE MASCOT POSITION
+        // ==========================================
+
+        function updatePosition() {
+
+            keepInBounds();
+
+            // Horizontal position is permanently fixed.
+            // Only the vertical position changes.
+
+            pet.style.left = `${LEFT_MARGIN}px`;
+            pet.style.transform = `translateY(${y}px)`;
+
+        }
+
+        // ==========================================
+        // VERTICAL MOVEMENT ANIMATION
+        // ==========================================
+
         function animate(time) {
 
             const dt = Math.min(
-                40, time - lastTime || 16
+                40,
+                time - lastTime || 16
             );
 
             lastTime = time;
 
             if (!hidden) {
 
-                const sitting =
-                    idleTime > 0 || reducedMotion.matches;
-
                 if (!dragging && !reducedMotion.matches) {
 
                     if (idleTime > 0) {
 
-                        idleTime -= dt;
+                        idleTime = Math.max(
+                            0,
+                            idleTime - dt
+                        );
 
                     } else {
 
-                        const dx = targetX - x;
-                        const dy = targetY - y;
-                        const distance = Math.hypot(dx, dy);
+                        const top = getTop();
+                        const bottom = getBottom();
 
-                        if (distance < 3) {
+                        if (movingDown) {
 
-                            // Work on laptop for a few seconds
-                            idleTime = 3000 + Math.random() * 3000;
+                            // Move towards the bottom
 
-                            chooseDestination();
+                            y += dt * SPEED;
+
+                            if (y >= bottom) {
+
+                                y = bottom;
+                                movingDown = false;
+                                idleTime = 3000;
+
+                            }
 
                         } else {
 
-                            direction = dx >= 0 ? 1 : -1;
+                            // Move towards the top
 
-const speed = 0.05;
-                            x += (dx / distance) * dt * speed;
-                            y += (dy / distance) * dt * speed;
+                            y -= dt * SPEED;
 
-                            frame++;
+                            if (y <= top) {
+
+                                y = top;
+                                movingDown = true;
+                                idleTime = 3000;
+
+                            }
+
                         }
+
+                        frame++;
+
                     }
+
                 }
 
-                keepInBounds();
+                updatePosition();
 
-                pet.style.transform =
-                    `translate(${x}px, ${y}px)`;
+                const sitting =
+                    idleTime > 0 || reducedMotion.matches;
 
                 draw(sitting);
+
             }
 
             requestAnimationFrame(animate);
+
         }
 
-        // Pick up the character
+        // ==========================================
+        // VERTICAL DRAGGING
+        // ==========================================
+
         pet.addEventListener('pointerdown', event => {
 
             if (event.button !== 0) return;
 
             dragging = true;
-
-            offsetX = event.clientX - x;
             offsetY = event.clientY - y;
 
             pet.setPointerCapture(event.pointerId);
             pet.style.cursor = 'grabbing';
 
             event.preventDefault();
+
         });
 
-        // Drag around the screen
         pet.addEventListener('pointermove', event => {
 
             if (!dragging) return;
 
-            x = event.clientX - offsetX;
+            // Drag only up and down
+
             y = event.clientY - offsetY;
 
-            keepInBounds();
+            updatePosition();
+
         });
 
-        // Release the character
         function release() {
 
             if (!dragging) return;
@@ -305,19 +392,23 @@ const speed = 0.05;
 
             idleTime = 1500;
 
-            chooseDestination();
         }
 
         pet.addEventListener('pointerup', release);
         pet.addEventListener('pointercancel', release);
         pet.addEventListener('lostpointercapture', release);
 
-        // Show or hide mascot
+        // ==========================================
+        // SHOW / HIDE MASCOT
+        // ==========================================
+
         toggle.addEventListener('click', () => {
 
             hidden = !hidden;
 
-            pet.style.display = hidden ? 'none' : 'block';
+            pet.style.display = hidden
+                ? 'none'
+                : 'block';
 
             toggle.textContent = hidden
                 ? 'Show mascot'
@@ -327,25 +418,43 @@ const speed = 0.05;
                 'aria-pressed',
                 String(!hidden)
             );
+
         });
 
-        // Adjust when browser is resized
+        // ==========================================
+        // HANDLE WINDOW RESIZE
+        // ==========================================
+
         window.addEventListener('resize', () => {
 
-            keepInBounds();
-            chooseDestination();
+            updatePosition();
+
         });
 
-        // Start animation
-        chooseDestination();
+        // ==========================================
+        // START MASCOT
+        // ==========================================
+
+        updatePosition();
+        draw(false);
+
         requestAnimationFrame(animate);
+
     }
 
+    // Initialize after page loads
+
     if (document.readyState === 'loading') {
+
         document.addEventListener(
-            'DOMContentLoaded', initMascot
+            'DOMContentLoaded',
+            initMascot
         );
+
     } else {
+
         initMascot();
+
     }
+
 })();
