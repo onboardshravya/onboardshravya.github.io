@@ -15,3 +15,35 @@
     animation: none !important;
     z-index: 9998 !important;
 }
+
+/* Personal introduction */
+
+.hero .name {
+    font-family: Georgia, serif;
+    font-size: 26px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+    letter-spacing: 0.3px;
+}
+
+/* Career availability */
+
+.availability {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 24px;
+}
+
+.availability-dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #54866a;
+    box-shadow: 0 0 0 4px #54866a20;
+}
